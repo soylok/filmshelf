@@ -33,11 +33,11 @@ func main() {
 	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer cancel()
 
-	logger, err := logger.NewLogger(logger.NewConfigMust())
+	log, err := logger.NewLogger(logger.NewConfigMust())
 	if err != nil {
 		panic(err)
 	}
-	defer logger.Close()
+	defer log.Close()
 
 	mediaCfg, err := media.NewConfig()
 	if err != nil {
@@ -48,32 +48,32 @@ func main() {
 	}
 
 	poolCfg := pool.NewConfigMust()
-	pool, err := pool.NewPool(ctx, poolCfg)
+	dbPool, err := pool.NewPool(ctx, poolCfg)
 	if err != nil {
 		panic(err)
 	}
-	defer pool.Close()
+	defer dbPool.Close()
 
 	authCfg := authsvc.NewConfigMust()
-	authRepo := authrepo.NewAuthRepository(pool, poolCfg.OpTimeout)
+	authRepo := authrepo.NewAuthRepository(dbPool, poolCfg.OpTimeout)
 	authSvc := authsvc.NewAuthService(authRepo, authCfg)
 	authHandler := authhandler.NewAuthHandler(authSvc)
 
-	go authSvc.RunSessionCleanup(logger.WithContext(ctx))
+	go authSvc.RunSessionCleanup(log.WithContext(ctx))
 
-	countryRepo := countryrepo.NewCountryRepository(pool, poolCfg.OpTimeout)
+	countryRepo := countryrepo.NewCountryRepository(dbPool, poolCfg.OpTimeout)
 	countrySvc := countrysvc.NewCountryService(countryRepo)
 	countryHandler := countryhandler.NewCountryHandler(countrySvc)
 
-	directorRepo := directorrepo.NewDirectorRepository(pool, poolCfg.OpTimeout)
+	directorRepo := directorrepo.NewDirectorRepository(dbPool, poolCfg.OpTimeout)
 	directorSvc := directorsvc.NewDirectorService(directorRepo)
 	directorHandler := directorhandler.NewDirectorHandler(directorSvc)
 
-	genreRepo := genrerepo.NewGenreRepository(pool, poolCfg.OpTimeout)
+	genreRepo := genrerepo.NewGenreRepository(dbPool, poolCfg.OpTimeout)
 	genreSvc := genresvc.NewGenreService(genreRepo)
 	genreHandler := genrehandler.NewGenreHandler(genreSvc)
 
-	movieRepo := movierepo.NewMovieRepository(pool, poolCfg.OpTimeout)
+	movieRepo := movierepo.NewMovieRepository(dbPool, poolCfg.OpTimeout)
 	posterStorage := posters.NewPosterStorage(mediaCfg.PostersDir)
 	movieSvc := moviesvc.NewMovieService(movieRepo, posterStorage)
 	movieHandler := moviehandler.NewMovieHandler(movieSvc, mediaCfg.PostersDir)
@@ -87,9 +87,9 @@ func main() {
 
 	HTTPServer := server.NewHTTPServer(
 		server.NewConfigMust(),
-		logger,
+		log,
 		[]middleware.Middleware{
-			middleware.InjectLogger(logger),
+			middleware.InjectLogger(log),
 			middleware.RequestID(),
 			middleware.Trace(),
 			middleware.Recovery(),
