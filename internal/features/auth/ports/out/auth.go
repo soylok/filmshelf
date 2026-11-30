@@ -12,4 +12,5 @@ type AuthRepository interface {
 	CreateSession(ctx context.Context, tokenHash string, userID int64, expiresAt time.Time) error
 	Login(ctx context.Context, email string) (domain.User, string, error)
 	DeleteExpiredSessions(ctx context.Context) error
+	GetUserBySession(ctx context.Context, tokenHash string) (domain.User, error)
 }
