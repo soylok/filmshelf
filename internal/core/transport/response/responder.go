@@ -81,8 +81,11 @@ func (resp *Responder) ErrorResponse(err error) {
 		case apperrors.ErrPayloadTooLarge:
 			statusCode = http.StatusRequestEntityTooLarge
 
-		case apperrors.ErrInvalidCredentials:
+		case apperrors.ErrInvalidCredentials, apperrors.ErrUnauthorized:
 			statusCode = http.StatusUnauthorized
+
+		case apperrors.ErrForbidden:
+			statusCode = http.StatusForbidden
 		}
 	}
 

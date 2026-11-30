@@ -59,6 +59,8 @@ func main() {
 	authSvc := authsvc.NewAuthService(authRepo, authCfg)
 	authHandler := authhandler.NewAuthHandler(authSvc)
 
+	requireAdmin := authhandler.RequireAdmin(authSvc)
+
 	go authSvc.RunSessionCleanup(log.WithContext(ctx))
 
 	countryRepo := countryrepo.NewCountryRepository(dbPool, poolCfg.OpTimeout)
@@ -81,9 +83,9 @@ func main() {
 	vRouter := server.NewRouter(server.Version1)
 	vRouter.RegisterRoutes(authHandler.Routes())
 	vRouter.RegisterRoutes(countryHandler.Routes())
-	vRouter.RegisterRoutes(directorHandler.Routes())
-	vRouter.RegisterRoutes(genreHandler.Routes())
-	vRouter.RegisterRoutes(movieHandler.Routes())
+	vRouter.RegisterRoutes(directorHandler.Routes(requireAdmin))
+	vRouter.RegisterRoutes(genreHandler.Routes(requireAdmin))
+	vRouter.RegisterRoutes(movieHandler.Routes(requireAdmin))
 
 	HTTPServer := server.NewHTTPServer(
 		server.NewConfigMust(),
