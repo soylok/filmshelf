@@ -2,8 +2,6 @@ package auth
 
 import (
 	"context"
-	"crypto/sha256"
-	"encoding/hex"
 	"errors"
 	"fmt"
 
@@ -13,8 +11,7 @@ import (
 )
 
 func (s *AuthService) AuthenticateSession(ctx context.Context, token string) (domain.User, error) {
-	sum := sha256.Sum256([]byte(token))
-	tokenHash := hex.EncodeToString(sum[:])
+	tokenHash := hashSessionToken(token)
 
 	user, err := s.repo.GetUserBySession(ctx, tokenHash)
 	if err != nil {

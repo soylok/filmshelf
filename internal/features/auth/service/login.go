@@ -3,9 +3,7 @@ package auth
 import (
 	"context"
 	"crypto/rand"
-	"crypto/sha256"
 	"encoding/base64"
-	"encoding/hex"
 	"errors"
 	"fmt"
 	"strings"
@@ -57,8 +55,7 @@ func (s *AuthService) Login(ctx context.Context, loginParams params.LoginParams)
 		return params.LoginResult{}, fmt.Errorf("generate session token: %w", err)
 	}
 	token := base64.RawURLEncoding.EncodeToString(tokenBytes)
-	hash := sha256.Sum256([]byte(token))
-	tokenHash := hex.EncodeToString(hash[:])
+	tokenHash := hashSessionToken(token)
 
 	expiresAt := time.Now().Add(s.config.SessionTTL)
 	if err := s.repo.CreateSession(ctx, tokenHash, user.ID, expiresAt); err != nil {
