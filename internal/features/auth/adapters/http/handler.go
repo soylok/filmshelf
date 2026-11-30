@@ -21,5 +21,7 @@ func (h *AuthHandler) Routes() []server.Route {
 	return []server.Route{
 		{Method: http.MethodPost, Endpoint: "/register", Handler: h.Register},
 		{Method: http.MethodPost, Endpoint: "/login", Handler: h.Login},
+		{Method: http.MethodPost, Endpoint: "/logout", Handler: h.Logout},
+		{Method: http.MethodGet, Endpoint: "/me", Handler: h.Me},
 	}
 }
