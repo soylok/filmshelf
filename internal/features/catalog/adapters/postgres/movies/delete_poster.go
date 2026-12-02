@@ -15,7 +15,8 @@ func (repo *MovieRepository) DeletePoster(ctx context.Context, id int64) (*strin
 
 	query := `update filmshelf.movies
 	set
-		poster_filename = null
+		poster_filename = null,
+		version = version + 1
 	where id = $1
 	returning old.poster_filename`
 
