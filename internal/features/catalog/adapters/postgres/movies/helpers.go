@@ -61,10 +61,10 @@ func buildListQuery(movieParams params.MovieListParams) (string, []any) {
 		n++
 	}
 
-	if movieParams.Rating != nil {
-		subQuery = append(subQuery, fmt.Sprintf(`m.rating = $%d`, n))
-		args = append(args, *movieParams.Rating)
-		n++
+	if movieParams.MinRating != nil || movieParams.MaxRating != nil {
+		subQuery = append(subQuery, fmt.Sprintf(`m.rating between coalesce($%d::numeric, 0) and coalesce($%d::numeric, 10)`, n, n+1))
+		args = append(args, movieParams.MinRating, movieParams.MaxRating)
+		n += 2
 	}
 
 	if len(movieParams.GenreIDs) > 0 {
