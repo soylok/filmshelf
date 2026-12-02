@@ -19,6 +19,7 @@ func (h *GenreHandler) Create(w http.ResponseWriter, r *http.Request) {
 	var genreRequest dto.GenreCreateRequest
 	if err := helpers.DecodeJSON(r.Body, &genreRequest); err != nil {
 		responder.ErrorResponse(fmt.Errorf("decode genre creation request: %w", err))
+		return
 	}
 
 	genre := domain.NewGenre(
