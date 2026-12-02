@@ -66,12 +66,20 @@ func parseListParams(r *http.Request) (params.MovieListParams, error) {
 		movieParams.Year = &year
 	}
 
-	rating, ok, err := helpers.GetFloatQueryParam(r, "rating")
+	minRating, ok, err := helpers.GetFloatQueryParam(r, "min_rating")
 	if err != nil {
 		return params.MovieListParams{}, err
 	}
 	if ok {
-		movieParams.Rating = &rating
+		movieParams.MinRating = &minRating
+	}
+
+	maxRating, ok, err := helpers.GetFloatQueryParam(r, "max_rating")
+	if err != nil {
+		return params.MovieListParams{}, err
+	}
+	if ok {
+		movieParams.MaxRating = &maxRating
 	}
 
 	query := r.URL.Query()

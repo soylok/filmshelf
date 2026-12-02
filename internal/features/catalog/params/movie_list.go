@@ -3,7 +3,6 @@ package params
 import (
 	"errors"
 	"fmt"
-	"math"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -17,7 +16,8 @@ type MovieListParams struct {
 	CountryIDs  []int64
 	DirectorIDs []int64
 	Year        *int32
-	Rating      *float64
+	MinRating   *float64
+	MaxRating   *float64
 	Sort        *MovieSort
 }
 
@@ -65,16 +65,14 @@ func (p MovieListParams) Validate() error {
 		}
 	}
 
-	if p.Rating != nil {
-		if math.IsNaN(*p.Rating) || math.IsInf(*p.Rating, 0) {
-			return errors.New("rating must be a finite number")
-		}
-		if *p.Rating < 0 {
-			return errors.New("rating must not fall below 0")
-		}
-		if *p.Rating > 10 {
-			return errors.New("rating must not exceed 10")
-		}
+	if p.MinRating != nil && !validRating(*p.MinRating) {
+		return errors.New("min_rating must be between 0 and 10")
+	}
+	if p.MaxRating != nil && !validRating(*p.MaxRating) {
+		return errors.New("max_rating must be between 0 and 10")
+	}
+	if p.MinRating != nil && p.MaxRating != nil && *p.MinRating > *p.MaxRating {
+		return errors.New("min_rating must not exceed max_rating")
 	}
 
 	if p.Sort != nil {
@@ -87,4 +85,8 @@ func (p MovieListParams) Validate() error {
 	}
 
 	return nil
+}
+
+func validRating(rating float64) bool {
+	return rating >= 0 && rating <= 10
 }
